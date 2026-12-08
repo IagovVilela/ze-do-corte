@@ -67,12 +67,17 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ message: "Usuário não encontrado." }, { status: 404 });
   }
 
-  if (parsed.data.email && parsed.data.email !== member.email) {
-    const existing = await prisma.staffMember.findUnique({
-      where: { email: parsed.data.email },
+  const nextEmail =
+    parsed.data.email !== undefined
+      ? parsed.data.email.trim().toLowerCase()
+      : undefined;
+
+  if (nextEmail && nextEmail !== member.email.toLowerCase()) {
+    const existing = await prisma.staffMember.findFirst({
+      where: { email: { equals: nextEmail, mode: "insensitive" } },
       select: { id: true },
     });
-    if (existing) {
+    if (existing && existing.id !== member.id) {
       return NextResponse.json(
         { message: "Não foi possível atualizar o e-mail." },
         { status: 400 },
@@ -107,7 +112,7 @@ export async function PATCH(request: Request) {
   const updated = await prisma.staffMember.update({
     where: { id: member.id },
     data: {
-      ...(parsed.data.email !== undefined ? { email: parsed.data.email } : {}),
+      ...(nextEmail !== undefined ? { email: nextEmail } : {}),
       ...(parsed.data.displayName !== undefined
         ? { displayName: parsed.data.displayName?.trim() || null }
         : {}),

@@ -72,3 +72,17 @@ export function fillDaySeriesFromCounts(
 }
 
 export { TZ as PLATFORM_OPS_TZ };
+
+/**
+ * Expressão SQL para dia civil no fuso da barbearia quando a coluna é
+ * `TIMESTAMP(3) WITHOUT TIME ZONE` com parede UTC (padrão Prisma neste projeto).
+ *
+ * Errado: `col AT TIME ZONE 'America/Sao_Paulo'` (interpreta a parede como local → +3h).
+ * Certo: `(col AT TIME ZONE 'UTC') AT TIME ZONE 'America/Sao_Paulo'`.
+ */
+export function sqlShopDayBucketExpr(
+  columnSql: string,
+  timeZone: string = TZ,
+): string {
+  return `to_char((${columnSql} AT TIME ZONE 'UTC') AT TIME ZONE '${timeZone}', 'YYYY-MM-DD')`;
+}

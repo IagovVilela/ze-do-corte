@@ -46,8 +46,9 @@ async function countOrganizationsByShopDay(
   from: Date,
   to: Date,
 ): Promise<Map<string, number>> {
+  // TIMESTAMP WITHOUT TIME ZONE guarda parede UTC: (col AT TIME ZONE 'UTC') AT TIME ZONE TZ.
   const rows = await prisma.$queryRaw<DayCountRow[]>(Prisma.sql`
-    SELECT to_char("createdAt" AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day,
+    SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day,
            COUNT(*)::int AS count
     FROM "Organization"
     WHERE "createdAt" >= ${from}
@@ -62,7 +63,7 @@ async function countAppointmentsByShopDay(
   to: Date,
 ): Promise<Map<string, number>> {
   const rows = await prisma.$queryRaw<DayCountRow[]>(Prisma.sql`
-    SELECT to_char("startsAt" AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day,
+    SELECT to_char(("startsAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day,
            COUNT(*)::int AS count
     FROM "Appointment"
     WHERE "startsAt" >= ${from}
@@ -381,7 +382,6 @@ export async function getPlatformOrganizationDetail(id: string) {
         logoUrl: true,
         staffMembers: {
           where: { role: { in: ["OWNER", "ADMIN"] } },
-          take: 50,
           select: {
             id: true,
             email: true,
@@ -414,9 +414,14 @@ export async function getPlatformOrganizationDetail(id: string) {
         },
       },
     }),
-    // Todo agendamento tem service → unit → org (evita OR com join duplo).
+    // Semântica anterior: unidade da org OU serviço cuja unidade é da org (em paralelo).
     prisma.appointment.count({
-      where: { service: { unit: { organizationId: id } } },
+      where: {
+        OR: [
+          { unit: { organizationId: id } },
+          { service: { unit: { organizationId: id } } },
+        ],
+      },
     }),
     prisma.$queryRaw<UnitApptRow[]>(Prisma.sql`
       SELECT a."unitId" AS "unitId", COUNT(*)::int AS count

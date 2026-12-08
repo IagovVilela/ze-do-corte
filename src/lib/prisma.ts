@@ -49,7 +49,7 @@ function createPool() {
     max: Number(process.env.PG_POOL_MAX ?? defaultMax),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: Number(
-      process.env.PG_CONNECTION_TIMEOUT_MS ?? (isDev || local ? 25_000 : 10_000),
+      process.env.PG_CONNECTION_TIMEOUT_MS ?? (isDev || local ? 25_000 : 15_000),
     ),
     allowExitOnIdle: false,
     // Evita query “sem resposta” eterna no Ops (monitor 45s). 0 = desligado.
