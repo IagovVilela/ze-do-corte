@@ -16,6 +16,8 @@ Guia para publicar **Zé do Corte** (Next.js + PostgreSQL + Prisma) na [Railway]
 
 ## 2. Serviço da aplicação
 
+Branch de produção: a Railway costuma seguir a **branch padrão** do GitHub (`main` neste repositório). Confirme em Settings → Source.
+
 1. **New** → **GitHub Repo** (ou deploy a partir do mesmo repo) e selecione este repositório.
 2. O repositório inclui **`Dockerfile`** (Node **24** oficial) e `railway.toml` com **`builder = "DOCKERFILE"`** — evita Railpack/Nixpacks gerados usarem **Node 18** e ignorarem `nixpacks.toml` (Prisma 7 quebra). Opcionalmente existe `nixpacks.toml` para referência local.
    - **Build:** `npm ci` + `npm run build` (o `postinstall` executa `prisma generate`).
@@ -26,6 +28,8 @@ Guia para publicar **Zé do Corte** (Next.js + PostgreSQL + Prisma) na [Railway]
 | Variável | Obrigatória | Notas |
 |----------|-------------|--------|
 | `DATABASE_URL` | Sim | Ligada ao Postgres da Railway. |
+| `PG_POOL_MAX` | Não | Tamanho do pool `pg` (default produção: 10). |
+| `PG_STATEMENT_TIMEOUT_MS` | Não | Timeout de statement no Postgres (default produção: 25000). `0` desliga. |
 | `NODE_ENV` | Não | Railway costuma definir `production`. |
 | `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` | Para seed | Ver passo 4. |
 | `CLOUDINARY_*` | Não | Fotos em `/admin/perfil`. |

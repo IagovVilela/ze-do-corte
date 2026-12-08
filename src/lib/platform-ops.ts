@@ -1,88 +1,113 @@
 import "server-only";
 
-import type {
-  AppointmentStatus,
-  OrganizationPlanStatus,
-  OrganizationPlanTier,
-  Prisma,
-} from "@prisma/client";
-
 import {
-  buildVolumeBucketKeys,
-  getDashboardPeriodMeta,
-  shopCalendarDayKey,
-  type DashboardPeriodMeta,
-} from "@/lib/dashboard-period";
+  Prisma,
+  type AppointmentStatus,
+  type OrganizationPlanStatus,
+  type OrganizationPlanTier,
+} from "@prisma/client";
+import { addDays, startOfDay, subDays } from "date-fns";
+import { fromZonedTime, toZonedTime } from "date-fns-tz";
+
 import { planStatusLabel, planTierLabel } from "@/lib/org-entitlements";
+import {
+  emptyDaySeries,
+  fillDaySeriesFromCounts,
+  PLATFORM_OPS_TZ as TZ,
+  platformChartPeriodMeta,
+  shopDayBounds,
+  type PlatformChartRange,
+} from "@/lib/platform-ops-chart";
 import { prisma } from "@/lib/prisma";
-import type { DashboardPoint, DashboardStatusSlice } from "@/lib/types";
+import type { DashboardStatusSlice } from "@/lib/types";
 
-function startOfLocalDay(d = new Date()): Date {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-
-export type PlatformChartRange = "7d" | "30d";
-
-export function parsePlatformChartRange(
-  raw: string | undefined,
-): PlatformChartRange {
-  return raw === "7d" ? "7d" : "30d";
-}
-
-function platformChartPeriodMeta(
-  range: PlatformChartRange,
-  now = new Date(),
-): DashboardPeriodMeta {
-  if (range === "7d") {
-    return getDashboardPeriodMeta("7d", now);
-  }
-
-  const dayStart = startOfLocalDay(now);
-  const to = new Date(dayStart);
-  to.setDate(to.getDate() + 1);
-  to.setMilliseconds(to.getMilliseconds() - 1);
-
-  const from = new Date(dayStart);
-  from.setDate(from.getDate() - 29);
-
-  return {
-    range: "7d",
-    from,
-    to,
-    granularity: "day",
-    periodLabel: "Últimos 30 dias",
-  };
-}
+export type { PlatformChartRange } from "@/lib/platform-ops-chart";
+export {
+  fillDaySeriesFromCounts,
+  parsePlatformChartRange,
+} from "@/lib/platform-ops-chart";
 
 function pct(part: number, total: number): number | null {
   if (total <= 0) return null;
   return Math.round((part / total) * 1000) / 10;
 }
 
-function emptyDaySeries(meta: DashboardPeriodMeta): DashboardPoint[] {
-  return buildVolumeBucketKeys(meta).map((b) => ({
-    date: b.key,
-    dateLabel: b.label,
-    count: 0,
-  }));
+type DayCountRow = { day: string; count: number };
+
+function rowsToDayMap(rows: DayCountRow[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const row of rows) {
+    map.set(row.day, Number(row.count) || 0);
+  }
+  return map;
 }
 
-function fillDaySeries(
-  meta: DashboardPeriodMeta,
-  dates: Date[],
-): DashboardPoint[] {
-  const map = new Map<string, number>();
-  for (const d of dates) {
-    const key = shopCalendarDayKey(d);
-    map.set(key, (map.get(key) ?? 0) + 1);
-  }
-  return buildVolumeBucketKeys(meta).map((b) => ({
-    date: b.key,
-    dateLabel: b.label,
-    count: map.get(b.key) ?? 0,
-  }));
+async function countOrganizationsByShopDay(
+  from: Date,
+  to: Date,
+): Promise<Map<string, number>> {
+  // TIMESTAMP WITHOUT TIME ZONE guarda parede UTC: (col AT TIME ZONE 'UTC') AT TIME ZONE TZ.
+  const rows = await prisma.$queryRaw<DayCountRow[]>(Prisma.sql`
+    SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day,
+           COUNT(*)::int AS count
+    FROM "Organization"
+    WHERE "createdAt" >= ${from}
+      AND "createdAt" <= ${to}
+    GROUP BY 1
+  `);
+  return rowsToDayMap(rows);
+}
+
+async function countAppointmentsByShopDay(
+  from: Date,
+  to: Date,
+): Promise<Map<string, number>> {
+  const rows = await prisma.$queryRaw<DayCountRow[]>(Prisma.sql`
+    SELECT to_char(("startsAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day,
+           COUNT(*)::int AS count
+    FROM "Appointment"
+    WHERE "startsAt" >= ${from}
+      AND "startsAt" <= ${to}
+      AND status IN ('CONFIRMED', 'COMPLETED')
+    GROUP BY 1
+  `);
+  return rowsToDayMap(rows);
+}
+
+type AppointmentWindowCounts = {
+  today: number;
+  last7Days: number;
+  last30Days: number;
+};
+
+async function countAppointmentsInWindows(
+  dayStart: Date,
+  nextDayStart: Date,
+  weekStart: Date,
+  monthStart: Date,
+): Promise<AppointmentWindowCounts> {
+  const rows = await prisma.$queryRaw<AppointmentWindowCounts[]>(Prisma.sql`
+    SELECT
+      COUNT(*) FILTER (
+        WHERE "startsAt" >= ${dayStart} AND "startsAt" < ${nextDayStart}
+      )::int AS today,
+      COUNT(*) FILTER (
+        WHERE "startsAt" >= ${weekStart} AND "startsAt" < ${nextDayStart}
+      )::int AS "last7Days",
+      COUNT(*) FILTER (
+        WHERE "startsAt" >= ${monthStart} AND "startsAt" < ${nextDayStart}
+      )::int AS "last30Days"
+    FROM "Appointment"
+    WHERE "startsAt" >= ${monthStart}
+      AND "startsAt" < ${nextDayStart}
+      AND status IN ('CONFIRMED', 'COMPLETED')
+  `);
+  const row = rows[0];
+  return {
+    today: Number(row?.today) || 0,
+    last7Days: Number(row?.last7Days) || 0,
+    last30Days: Number(row?.last30Days) || 0,
+  };
 }
 
 const PLAN_STATUS_COLORS: Record<OrganizationPlanStatus, string> = {
@@ -103,17 +128,17 @@ const PLAN_TIER_COLORS: Record<string, string> = {
 export async function getPlatformOverview(
   chartRange: PlatformChartRange = "30d",
 ) {
-  const dayStart = startOfLocalDay();
-  const dayEnd = new Date(dayStart);
-  dayEnd.setDate(dayEnd.getDate() + 1);
-  const weekStart = new Date(dayStart);
-  weekStart.setDate(weekStart.getDate() - 6);
-  const monthStart = new Date(dayStart);
-  monthStart.setDate(monthStart.getDate() - 29);
-  const trial7 = new Date(dayStart);
-  trial7.setDate(trial7.getDate() + 7);
-  const trial14 = new Date(dayStart);
-  trial14.setDate(trial14.getDate() + 14);
+  const { dayStart, nextDayStart } = shopDayBounds();
+  const weekStart = fromZonedTime(
+    startOfDay(subDays(toZonedTime(dayStart, TZ), 6)),
+    TZ,
+  );
+  const monthStart = fromZonedTime(
+    startOfDay(subDays(toZonedTime(dayStart, TZ), 29)),
+    TZ,
+  );
+  const trial7 = addDays(dayStart, 7);
+  const trial14 = addDays(dayStart, 14);
 
   const chartMeta = platformChartPeriodMeta(chartRange);
 
@@ -122,15 +147,13 @@ export async function getPlatformOverview(
     byStatus,
     byTier,
     marketplaceOn,
-    appointmentsToday,
-    appointments7d,
-    appointments30d,
+    appointmentWindows,
     trialsEnding7,
     trialsEnding14,
     reviewAgg,
     recentOrgs,
-    orgsInPeriod,
-    apptsInPeriod,
+    orgsByDay,
+    apptsByDay,
   ] = await Promise.all([
     prisma.organization.count(),
     prisma.organization.groupBy({
@@ -142,24 +165,7 @@ export async function getPlatformOverview(
       _count: { _all: true },
     }),
     prisma.organization.count({ where: { marketplaceListed: true } }),
-    prisma.appointment.count({
-      where: {
-        startsAt: { gte: dayStart, lt: dayEnd },
-        status: { in: ["CONFIRMED", "COMPLETED"] },
-      },
-    }),
-    prisma.appointment.count({
-      where: {
-        startsAt: { gte: weekStart, lt: dayEnd },
-        status: { in: ["CONFIRMED", "COMPLETED"] },
-      },
-    }),
-    prisma.appointment.count({
-      where: {
-        startsAt: { gte: monthStart, lt: dayEnd },
-        status: { in: ["CONFIRMED", "COMPLETED"] },
-      },
-    }),
+    countAppointmentsInWindows(dayStart, nextDayStart, weekStart, monthStart),
     prisma.organization.count({
       where: {
         planStatus: "TRIAL",
@@ -188,19 +194,8 @@ export async function getPlatformOverview(
         createdAt: true,
       },
     }),
-    prisma.organization.findMany({
-      where: {
-        createdAt: { gte: chartMeta.from, lte: chartMeta.to },
-      },
-      select: { createdAt: true },
-    }),
-    prisma.appointment.findMany({
-      where: {
-        startsAt: { gte: chartMeta.from, lte: chartMeta.to },
-        status: { in: ["CONFIRMED", "COMPLETED"] },
-      },
-      select: { startsAt: true },
-    }),
+    countOrganizationsByShopDay(chartMeta.from, chartMeta.to),
+    countAppointmentsByShopDay(chartMeta.from, chartMeta.to),
   ]);
 
   const statusMap: Record<string, number> = {};
@@ -236,19 +231,13 @@ export async function getPlatformOverview(
   );
 
   const orgsSeries =
-    orgsInPeriod.length > 0
-      ? fillDaySeries(
-          chartMeta,
-          orgsInPeriod.map((o) => o.createdAt),
-        )
+    orgsByDay.size > 0
+      ? fillDaySeriesFromCounts(chartMeta, orgsByDay)
       : emptyDaySeries(chartMeta);
 
   const appointmentsSeries =
-    apptsInPeriod.length > 0
-      ? fillDaySeries(
-          chartMeta,
-          apptsInPeriod.map((a) => a.startsAt),
-        )
+    apptsByDay.size > 0
+      ? fillDaySeriesFromCounts(chartMeta, apptsByDay)
       : emptyDaySeries(chartMeta);
 
   return {
@@ -270,9 +259,9 @@ export async function getPlatformOverview(
       trialPct: pct(trial, orgTotal),
     },
     appointments: {
-      today: appointmentsToday,
-      last7Days: appointments7d,
-      last30Days: appointments30d,
+      today: appointmentWindows.today,
+      last7Days: appointmentWindows.last7Days,
+      last30Days: appointmentWindows.last30Days,
     },
     reviews: {
       total: reviewAgg._count._all,
@@ -367,72 +356,87 @@ export async function listPlatformOrganizations(
 }
 
 export async function getPlatformOrganizationDetail(id: string) {
-  const org = await prisma.organization.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      planStatus: true,
-      planTier: true,
-      trialEndsAt: true,
-      marketplaceListed: true,
-      ratingAvg: true,
-      ratingCount: true,
-      createdAt: true,
-      updatedAt: true,
-      asaasCustomerId: true,
-      asaasSubscriptionId: true,
-      asaasEnabled: true,
-      asaasAccountEmail: true,
-      timezone: true,
-      primaryColor: true,
-      logoUrl: true,
-      staffMembers: {
-        where: { role: { in: ["OWNER", "ADMIN"] } },
-        select: {
-          id: true,
-          email: true,
-          displayName: true,
-          role: true,
-          createdAt: true,
+  type UnitApptRow = { unitId: string; count: number };
+
+  const [org, appointmentCount, unitApptRows] = await Promise.all([
+    prisma.organization.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        planStatus: true,
+        planTier: true,
+        trialEndsAt: true,
+        marketplaceListed: true,
+        ratingAvg: true,
+        ratingCount: true,
+        createdAt: true,
+        updatedAt: true,
+        asaasCustomerId: true,
+        asaasSubscriptionId: true,
+        asaasEnabled: true,
+        asaasAccountEmail: true,
+        timezone: true,
+        primaryColor: true,
+        logoUrl: true,
+        staffMembers: {
+          where: { role: { in: ["OWNER", "ADMIN"] } },
+          select: {
+            id: true,
+            email: true,
+            displayName: true,
+            role: true,
+            createdAt: true,
+          },
+          orderBy: [{ role: "asc" }, { createdAt: "asc" }],
         },
-        orderBy: [{ role: "asc" }, { createdAt: "asc" }],
-      },
-      units: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          city: true,
-          addressLine: true,
-          isActive: true,
-          isDefault: true,
-          _count: { select: { services: true, appointments: true } },
+        units: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            city: true,
+            addressLine: true,
+            isActive: true,
+            isDefault: true,
+            _count: { select: { services: true } },
+          },
+          orderBy: [{ isDefault: "desc" }, { name: "asc" }],
         },
-        orderBy: [{ isDefault: "desc" }, { name: "asc" }],
-      },
-      _count: {
-        select: {
-          staffMembers: true,
-          units: true,
-          clientSubscriptions: true,
-          reviews: true,
+        _count: {
+          select: {
+            staffMembers: true,
+            units: true,
+            clientSubscriptions: true,
+            reviews: true,
+          },
         },
       },
-    },
-  });
+    }),
+    // Semântica anterior: unidade da org OU serviço cuja unidade é da org (em paralelo).
+    prisma.appointment.count({
+      where: {
+        OR: [
+          { unit: { organizationId: id } },
+          { service: { unit: { organizationId: id } } },
+        ],
+      },
+    }),
+    prisma.$queryRaw<UnitApptRow[]>(Prisma.sql`
+      SELECT a."unitId" AS "unitId", COUNT(*)::int AS count
+      FROM "Appointment" a
+      INNER JOIN "BarbershopUnit" u ON u.id = a."unitId"
+      WHERE u."organizationId" = ${id}
+      GROUP BY a."unitId"
+    `),
+  ]);
 
   if (!org) return null;
 
-  const appointmentCount = await prisma.appointment.count({
-    where: {
-      OR: [
-        { unit: { organizationId: id } },
-        { service: { unit: { organizationId: id } } },
-      ],
-    },
-  });
+  const apptsByUnit = new Map(
+    unitApptRows.map((r) => [r.unitId, Number(r.count) || 0]),
+  );
 
   return {
     ...org,
@@ -444,7 +448,7 @@ export async function getPlatformOrganizationDetail(id: string) {
     units: org.units.map((u) => ({
       ...u,
       serviceCount: u._count.services,
-      appointmentCount: u._count.appointments,
+      appointmentCount: apptsByUnit.get(u.id) ?? 0,
     })),
   };
 }
@@ -553,17 +557,17 @@ export async function listPlatformConsumers(
   const take = Math.min(Math.max(filters.take ?? 50, 1), 100);
   const skip = Math.max(filters.skip ?? 0, 0);
   const days = filters.days ?? 30;
-  const from = startOfLocalDay();
-  from.setDate(from.getDate() - (days - 1));
+  const { dayStart } = shopDayBounds();
+  const from = fromZonedTime(
+    startOfDay(subDays(toZonedTime(dayStart, TZ), days - 1)),
+    TZ,
+  );
 
   const where: Prisma.AppointmentWhereInput = {
     startsAt: { gte: from },
     ...(filters.organizationId
       ? {
-          OR: [
-            { unit: { organizationId: filters.organizationId } },
-            { service: { unit: { organizationId: filters.organizationId } } },
-          ],
+          service: { unit: { organizationId: filters.organizationId } },
         }
       : {}),
     ...(q

@@ -6,7 +6,7 @@ import { Pool } from "pg";
  * Incrementar quando modelos novos forem adicionados ao schema (força trocar
  * o singleton em hot-reload).
  */
-const PRISMA_CLIENT_GENERATION = 21;
+const PRISMA_CLIENT_GENERATION = 22;
 
 type PrismaBundle = {
   generation: number;
@@ -39,8 +39,11 @@ function createPool() {
   const isDev = process.env.NODE_ENV === "development";
   // Dev (mesmo com Postgres remoto): /admin + briefing pedem várias queries;
   // max 5 esgota o pool → "timeout exceeded when trying to connect".
-  // Produção Railway: pool baixo; sobrescreva com PG_POOL_MAX se precisar.
-  const defaultMax = isDev || local ? 12 : 5;
+  // Produção: 10 cobre overview Ops + auth em paralelo; sobrescreva com PG_POOL_MAX.
+  const defaultMax = isDev || local ? 12 : 10;
+  const statementTimeoutMs = Number(
+    process.env.PG_STATEMENT_TIMEOUT_MS ?? (isDev || local ? 0 : 25_000),
+  );
   return new Pool({
     connectionString,
     max: Number(process.env.PG_POOL_MAX ?? defaultMax),
@@ -49,6 +52,10 @@ function createPool() {
       process.env.PG_CONNECTION_TIMEOUT_MS ?? (isDev || local ? 25_000 : 15_000),
     ),
     allowExitOnIdle: false,
+    // Evita query “sem resposta” eterna no Ops (monitor 45s). 0 = desligado.
+    ...(statementTimeoutMs > 0
+      ? { options: `-c statement_timeout=${statementTimeoutMs}` }
+      : {}),
   });
 }
 

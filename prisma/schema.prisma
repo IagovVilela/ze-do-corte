@@ -175,6 +175,8 @@ model Organization {
   @@index([planStatus])
   @@index([asaasSubscriptionId])
   @@index([marketplaceListed, planStatus])
+  @@index([createdAt])
+  @@index([planStatus, trialEndsAt])
 }
 
 model BarbershopUnit {
@@ -369,6 +371,8 @@ model Appointment {
 
   @@index([startsAt])
   @@index([status])
+  /// Ops overview / gráficos: filtro status + janela startsAt.
+  @@index([status, startsAt])
   @@index([serviceId])
   @@index([unitId])
   @@index([staffMemberId])
@@ -527,6 +531,7 @@ model OrganizationReview {
 
   @@index([organizationId])
   @@index([clientPhone, organizationId])
+  @@index([createdAt])
 }
 
 /// Plano do clube (por organização).

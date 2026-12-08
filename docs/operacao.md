@@ -159,7 +159,7 @@ Se os erros **continuarem**, use o bundler clássico em desenvolvimento: **`npm 
 
 ### Prisma: `timeout exceeded when trying to connect`
 
-O pool `pg` esgotou (muitas queries em paralelo no `/admin` + briefing, ou Postgres remoto lento). Em **development** o default já sobe (`PG_POOL_MAX` ~12). Se ainda falhar: suba `PG_POOL_MAX=15` no `.env`, reinicie o `next dev` (hot-reload recria o pool quando a geração do cliente muda). Em produção Railway mantenha o pool baixo.
+O pool `pg` esgotou (muitas queries em paralelo no `/admin` + briefing / Ops, ou Postgres remoto lento). Em **development** o default já sobe (`PG_POOL_MAX` ~12). Se ainda falhar: suba `PG_POOL_MAX=15` no `.env`, reinicie o `next dev` (hot-reload recria o pool quando a geração do cliente muda). Em produção o default é **10** (`PG_POOL_MAX`); há também `PG_STATEMENT_TIMEOUT_MS` (default 25000 em produção) para queries longas falharem em vez de segurar a conexão sem resposta.
 
 ### Prisma: `Unknown field` no desenvolvimento (Turbopack)
 

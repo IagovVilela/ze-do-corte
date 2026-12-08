@@ -19,6 +19,7 @@ export async function findStaffAuthByEmail(
   email: string,
 ): Promise<StaffAuthRow | null> {
   const normalized = email.toLowerCase();
+  // Case-insensitive: PATCH /api/auth/profile já gravou e-mails mistos no passado.
   const rows = await prisma.$queryRaw<StaffAuthRow[]>(Prisma.sql`
     SELECT
       id,

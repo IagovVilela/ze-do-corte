@@ -6,6 +6,11 @@ Instruções: ao concluir uma funcionalidade ou refactor que mude contratos (API
 
 ---
 
+## 2026-12-08
+
+- **Ops `/plataforma` — hangs intermitentes**: overview deixa de carregar todos os agendamentos/cadastros do período em memória (agrega no SQL); detalhe da barbearia conta agendamentos em paralelo com query direta; pool `pg` em produção sobe o default e ganha `statement_timeout`; login Ops usa bcrypt async. Migração aditiva `20261208140000_platform_ops_query_indexes` (índices em `Appointment(status,startsAt)`, `Organization(createdAt)`, `Organization(planStatus,trialEndsAt)`, `OrganizationReview(createdAt)`).
+- **Correção follow-up Ops**: bucketing SQL trata `TIMESTAMP WITHOUT TIME ZONE` como UTC antes do fuso SP; lookup de login volta a ser case-insensitive; `PATCH /api/auth/profile` grava e-mail em minúsculas; contagem do detalhe restaura o `OR` unidade/serviço.
+
 ## 2026-11-17
 
 - **Venda de produtos avulsa + loja**: além da comanda, `/admin/produtos` registra venda no balcão (baixa estoque). Loja pública `/{slug}/loja` com checkout PIX (Asaas); webhook `psale:` confirma pagamento. Modelos `ProductSale` / `ProductSaleItem`; APIs admin `product-sales` e públicas `org/[slug]/products` + `product-sales/checkout`.
