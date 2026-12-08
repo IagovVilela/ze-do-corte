@@ -199,7 +199,8 @@ Mapa orientativo — quando alterar uma área, atualize também [historico-de-mu
 | `public-hosts.ts` | Split marketing vs marketplace (`NEXT_PUBLIC_*_HOST`); URLs por superfície; `shopPublicAbsoluteUrl` |
 | `platform-auth.ts` | Gate Ops (`PLATFORM_ADMIN_EMAILS` / seed); redirect para `/plataforma/login` |
 | `pwa-manifest.ts` | Monta web app manifest (tenant ou painel) para instalação PWA |
-| `platform-ops.ts` | Queries cross-tenant (overview, orgs, marketplace, consumidores) |
+| `platform-ops.ts` | Queries cross-tenant (overview, orgs, marketplace, consumidores) — agregações no SQL |
+| `platform-ops-chart.ts` | Helpers puros de período/séries do Ops (testáveis sem DB) |
 | `canvas-page-templates.ts` | Modelos de página completa (15 layouts; inclui **`vitrine`** da demo Barbergon) |
 | `canvas-presets.ts` | Estilos prontos, seções pré-montadas, tipografia |
 | `canvas-theme-style.ts` | Tokens CSS do tema do canvas (cliente + servidor) |
