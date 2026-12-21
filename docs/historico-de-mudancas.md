@@ -6,6 +6,10 @@ Instruções: ao concluir uma funcionalidade ou refactor que mude contratos (API
 
 ---
 
+## 2026-12-21
+
+- **LP `/vaga-perdida` remodelada**: página de venda do guia alinhada à referência visual aprovada (12 seções: hero com capa 3D + tilt, marquee, calculadora animada, simulação semanal clicável, abas dos 5 vazamentos, bento, para quem é/não é, compra com selo de garantia, ponte pós-compra, pricing, FAQ, CTA final + barra fixa mobile). CTAs continuam em `VAGA_PERDIDA_CHECKOUT_URL` (Caktu, R$ 19,90 / âncora R$ 97 / Pix). UI em `src/components/vaga-perdida/`.
+
 ## 2026-12-08
 
 - **Ops `/plataforma` — hangs intermitentes**: overview deixa de carregar todos os agendamentos/cadastros do período em memória (agrega no SQL); detalhe da barbearia conta agendamentos em paralelo com query direta; pool `pg` em produção sobe o default e ganha `statement_timeout`; login Ops usa bcrypt async. Migração aditiva `20261208140000_platform_ops_query_indexes` (índices em `Appointment(status,startsAt)`, `Organization(createdAt)`, `Organization(planStatus,trialEndsAt)`, `OrganizationReview(createdAt)`).
