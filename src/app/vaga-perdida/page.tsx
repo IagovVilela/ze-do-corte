@@ -1,32 +1,33 @@
 import type { Metadata } from "next";
-import { Geist, Montserrat } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 
 import { VagaPerdidaLanding } from "@/components/vaga-perdida-landing";
 
-const body = Geist({
+const display = Archivo({
   subsets: ["latin"],
-  variable: "--font-auth-body",
+  variable: "--font-vp-display",
   display: "swap",
+  axes: ["wdth"],
 });
 
-const headline = Montserrat({
+const mono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-auth-headline",
+  weight: ["400", "500", "600"],
+  variable: "--font-vp-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Vaga Perdida | Barbernegon",
+  title: "Vaga Perdida — guia para donos de barbearia | BARBERNEGON",
   description:
-    "Guia prático: descubra quanto a vaga perdida está tirando do caixa da sua barbearia — diagnóstico, scripts e checklist em 7 dias.",
+    "Guia prático de 27 páginas para parar de perder horário vazio na barbearia: diagnóstico, os 5 vazamentos da agenda, mensagens prontas e plano de 7 dias.",
   robots: { index: false, follow: false },
 };
 
 export default function VagaPerdidaPage() {
   return (
     <VagaPerdidaLanding
-      className={`${body.variable} ${headline.variable} font-[family-name:var(--font-auth-body)]`}
+      className={`${display.variable} ${mono.variable}`}
     />
   );
 }
