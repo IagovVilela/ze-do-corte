@@ -171,6 +171,9 @@ model Organization {
   financeSettings    FinanceSettings?
   bankAccounts       BankAccount[]
   serviceCostProfiles ServiceCostProfile[]
+  visagismoStyles    VisagismoStyle[]
+  visagismoSessions  VisagismoSession[]
+  visagismoTryOnJobs VisagismoTryOnJob[]
 
   @@index([planStatus])
   @@index([asaasSubscriptionId])
@@ -960,4 +963,128 @@ model StaffFinanceAdjustment {
 
   @@index([organizationId, staffMemberId, occurredAt])
   @@index([kind, occurredAt])
+}
+
+enum VisagismoPhotoAngle {
+  FRONT
+  PROFILE_L
+  PROFILE_R
+  THREE_QUARTER
+}
+
+/// Estilo do catálogo de visagismo (overlay + referência). Feature futura; tabelas ociosas enquanto VISAGISMO_ENABLED=false.
+model VisagismoStyle {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name               String
+  slug               String
+  serviceId          String?
+  referenceImageUrl  String?
+  /// PNG/SVG com alpha para overlay na foto do cliente.
+  overlayImageUrl    String
+  /// Formatos sugeridos: oval, round, square, heart, oblong.
+  suitableFaceShapes String[]
+  isActive           Boolean      @default(true)
+  sortOrder          Int          @default(0)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  comparisonsAsA     VisagismoComparison[] @relation("StyleA")
+  comparisonsAsB     VisagismoComparison[] @relation("StyleB")
+  comparisonsChosen  VisagismoComparison[] @relation("ChosenStyle")
+  tryOnJobs          VisagismoTryOnJob[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, isActive])
+}
+
+/// Consulta de visagismo (ficha + fotos + comparação). Feature futura.
+model VisagismoSession {
+  id             String               @id @default(cuid())
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Mesmo phoneKey do ClientProfile (E.164 só dígitos).
+  phoneKey       String
+  clientName     String
+  notes          String?              @db.VarChar(500)
+  /// oval | round | square | heart | oblong | unknown
+  faceShape      String               @default("unknown") @db.VarChar(16)
+  consentAt      DateTime?
+  /// Token opaco para link público `/visagismo/[token]`.
+  publicToken    String               @unique @default(cuid())
+  createdById    String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  photos         VisagismoPhoto[]
+  comparisons    VisagismoComparison[]
+  tryOnJobs      VisagismoTryOnJob[]
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, phoneKey])
+}
+
+model VisagismoPhoto {
+  id         String               @id @default(cuid())
+  sessionId  String
+  session    VisagismoSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  angle      VisagismoPhotoAngle
+  imageUrl   String
+  publicId   String?
+  createdAt  DateTime             @default(now())
+
+  @@index([sessionId, angle])
+}
+
+model VisagismoComparison {
+  id             String            @id @default(cuid())
+  sessionId      String
+  session        VisagismoSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  styleAId       String
+  styleA         VisagismoStyle    @relation("StyleA", fields: [styleAId], references: [id], onDelete: Restrict)
+  styleBId       String
+  styleB         VisagismoStyle    @relation("StyleB", fields: [styleBId], references: [id], onDelete: Restrict)
+  resultImageUrl String?
+  chosenStyleId  String?
+  chosenStyle    VisagismoStyle?   @relation("ChosenStyle", fields: [chosenStyleId], references: [id], onDelete: SetNull)
+  sentAt         DateTime?
+  createdAt      DateTime          @default(now())
+
+  @@index([sessionId])
+}
+
+enum VisagismoTryOnStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+/// Job assíncrono de try-on (GPU / provedor HTTP / mock). Feature futura.
+model VisagismoTryOnJob {
+  id                String               @id @default(cuid())
+  organizationId    String
+  organization      Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sessionId         String
+  session           VisagismoSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  styleId           String
+  style             VisagismoStyle       @relation(fields: [styleId], references: [id], onDelete: Restrict)
+  /// mock | http
+  provider          String               @default("mock") @db.VarChar(16)
+  status            VisagismoTryOnStatus @default(QUEUED)
+  faceImageUrl      String
+  referenceImageUrl String
+  resultImageUrl    String?
+  errorMessage      String?              @db.VarChar(500)
+  externalJobId     String?
+  attempts          Int                  @default(0)
+  createdById       String?
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([status, createdAt])
+  @@index([sessionId, createdAt])
+  @@index([organizationId, createdAt])
 }

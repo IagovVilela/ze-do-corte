@@ -32,6 +32,8 @@ export type AdminCrmClientRow = {
   daysSinceLastActivity: number | null;
   /** Nome do último serviço concluído (para rascunho WhatsApp). */
   lastServiceName: string | null;
+  /** Consultas de visagismo neste telefone (feature futura; 0 enquanto desligada). */
+  visagismoCount: number;
 };
 
 export type AdminCrmSnapshot = {

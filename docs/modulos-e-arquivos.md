@@ -79,6 +79,8 @@ Mapa orientativo — quando alterar uma área, atualize também [historico-de-mu
 | `/admin/avaliacoes` | `src/app/admin/(panel)/avaliacoes/page.tsx` | Feedback dos clientes (`OrganizationReview`) |
 | `/admin/clientes` | `src/app/admin/(panel)/clientes/page.tsx` | CRM: clientes únicos (agenda + clube) |
 | `/admin/produtos` | `src/app/admin/(panel)/produtos/page.tsx` | Catálogo, estoque e **venda avulsa** no balcão |
+| `/admin/visagismo` | `src/app/admin/(panel)/visagismo/page.tsx` | **Feature futura (desligada):** 404 enquanto `VISAGISMO_ENABLED=false`. Código do painel mantido. Ver [`visagismo.md`](./visagismo.md) |
+| `/visagismo/[token]` | `src/app/visagismo/[token]/page.tsx` | **Feature futura (desligada):** página pública 404 enquanto a flag estiver `false` |
 | `/{slug}/loja` | `src/app/[slug]/loja/page.tsx` | Loja pública + PIX |
 | `/{slug}/loja/pedido/[token]` | `src/app/[slug]/loja/pedido/[token]/page.tsx` | Status do pedido / PIX |
 | `/admin/marca` | `src/app/admin/(panel)/marca/page.tsx` | Identidade (logo, slug, redes) |
@@ -140,6 +142,10 @@ Mapa orientativo — quando alterar uma área, atualize também [historico-de-mu
 | Comanda | `src/app/api/admin/appointments/[id]/comanda/route.ts` — `GET`/`PATCH` (serviços, produtos, pago) |
 | Produtos | `src/app/api/admin/products/route.ts` + `[id]` |
 | Vendas avulsas | `src/app/api/admin/product-sales/route.ts` — `GET`/`POST` (balcão) |
+| Visagismo (estilos) | **Feature futura.** APIs 404 enquanto `VISAGISMO_ENABLED=false`. Código: `src/app/api/admin/visagismo/styles/route.ts` |
+| Visagismo (sessões) | **Feature futura.** APIs 404 enquanto desligada. Código: `sessions/route.ts`, `sessions/[id]`, photos/result/send |
+| Visagismo (estilo) | **Feature futura.** `styles/[id]/route.ts` `PATCH` |
+| Visagismo try-on | **Feature futura.** try-on, jobs, cron e `npm run visagismo:tryon` inativos enquanto desligada |
 | Loja (catálogo) | `src/app/api/public/org/[slug]/products/route.ts` |
 | Loja (checkout PIX) | `src/app/api/public/org/[slug]/product-sales/checkout/route.ts` |
 | Loja (pedido) | `src/app/api/public/org/[slug]/product-sales/[token]/route.ts` |
@@ -240,7 +246,10 @@ Mapa orientativo — quando alterar uma área, atualize também [historico-de-mu
 | `admin-ops.ts` | Snapshot do Operacional (filas do dia) |
 | `admin-list-url.ts` | Parse de `status` / `staff` / `unit` / `q`, `telemetryScope`, `parseTelemetryScope`, `buildAdminPageHref` (URLs `/admin?…`, seguro para cliente) |
 | `admin-appointment-list-where.ts` | `appointmentListWhere` — junta `appointmentScopeWhere` com filtros da lista (só servidor) |
-| `cloudinary-server.ts` | Upload/remoção de avatar e **assets de marca** (logo/hero/canvas, incl. vídeo) no Cloudinary (só servidor; requer `CLOUDINARY_*`) |
+| `cloudinary-server.ts` | Upload/remoção de avatar, **assets de marca** (logo/hero/canvas, incl. vídeo) e fotos de **visagismo** (`uploadVisagismoImageBuffer`) no Cloudinary (só servidor; requer `CLOUDINARY_*`) |
+| `visagismo-feature.ts` | Flag `VISAGISMO_ENABLED` (hoje `false` — feature futura) |
+| `visagismo.ts` / `visagismo-defaults.ts` / `visagismo-types.ts` | Feature futura: sessões/estilos (server), seed demo, constantes. Código mantido |
+| `visagismo-face.ts` | Feature futura: análise facial no browser (MediaPipe) |
 | `appointment-slot-conflict.ts` | Regras de sobreposição de horário (agendamento geral vs. por profissional); `excludeAppointmentId` na remarcação |
 | `booking-availability.ts` | Motor de disponibilidade: duração multi-serviço, capacidade da equipe, slots que cabem inteiros |
 | `encaixe-gaps.ts` / `encaixe-booking.ts` | Buracos livres + criação de encaixe no balcão (`force` com conflitos explícitos) |
@@ -282,7 +291,7 @@ Mapa orientativo — quando alterar uma área, atualize também [historico-de-mu
 | Hero, seções animadas | `hero.tsx`, `hero-video.tsx`, `animated-section.tsx`, `section-title.tsx`, `home-barbers-grid.tsx`, `home-services-grid.tsx`, `home-contact-grid.tsx` |
 | Formulário agendamento | `booking-form.tsx` |
 | Gestão reserva (cliente) | `manage-reservation-client.tsx` |
-| Painel | `admin-panel-nav.tsx` (grupos BN), `admin-page-header.tsx`, `admin-morning-briefing.tsx`, `admin-morning-briefing-ai.tsx`, `admin-right-hand-insights.tsx`, `admin-right-hand-compare-bars.tsx`, `admin-right-hand-retention.tsx`, `admin-ops-unpaid-list.tsx`, `admin-whatsapp-draft-button.tsx`, `admin-reports-period-ai.tsx`, `admin-config-appearance.tsx`, `admin-config-feature-toggles.tsx`, `onboarding-checklist.tsx`, `admin-table.tsx`, `admin-appointment-frequency-heatmap.tsx`, `admin-appointments-calendar.tsx`, `admin-encaixe-sheet.tsx`, `admin-appointment-comanda-sheet.tsx`, `admin-products-manager.tsx`, `admin-product-sale-panel.tsx`, `public-product-store.tsx`, `public-product-order-status.tsx`, `admin-date-range-picker.tsx`, `admin-appointment-filters-form.tsx`, `admin-pagination.tsx`, `admin-export-button.tsx`, `dashboard-period-tabs.tsx`, `dashboard-telemetry-scope-tabs.tsx`, `dashboard-unit-telemetry.tsx`, `dashboard-volume-area.tsx`, `dashboard-revenue-line.tsx`, `dashboard-payment-stack.tsx`, `dashboard-status-pie.tsx`, `dashboard-services-bar-chart.tsx`, `dashboard-summary-table.tsx`, `admin-units-manager.tsx`, `admin-staff-manager.tsx`, `admin-services-manager.tsx`, `admin-settings-manager.tsx`, `admin-profile-form.tsx`, `admin-work-schedule-form.tsx` |
+| Painel | `admin-panel-nav.tsx` (grupos BN), `admin-page-header.tsx`, `admin-morning-briefing.tsx`, `admin-morning-briefing-ai.tsx`, `admin-right-hand-insights.tsx`, `admin-right-hand-compare-bars.tsx`, `admin-right-hand-retention.tsx`, `admin-ops-unpaid-list.tsx`, `admin-whatsapp-draft-button.tsx`, `admin-reports-period-ai.tsx`, `admin-config-appearance.tsx`, `admin-config-feature-toggles.tsx`, `onboarding-checklist.tsx`, `admin-table.tsx`, `admin-appointment-frequency-heatmap.tsx`, `admin-appointments-calendar.tsx`, `admin-encaixe-sheet.tsx`, `admin-visagismo-panel.tsx`, `admin-visagismo-wizard.tsx`, `visagismo-style-preview.tsx`, `admin-appointment-comanda-sheet.tsx`, `admin-products-manager.tsx`, `admin-product-sale-panel.tsx`, `public-product-store.tsx`, `public-product-order-status.tsx`, `admin-date-range-picker.tsx`, `admin-appointment-filters-form.tsx`, `admin-pagination.tsx`, `admin-export-button.tsx`, `dashboard-period-tabs.tsx`, `dashboard-telemetry-scope-tabs.tsx`, `dashboard-unit-telemetry.tsx`, `dashboard-volume-area.tsx`, `dashboard-revenue-line.tsx`, `dashboard-payment-stack.tsx`, `dashboard-status-pie.tsx`, `dashboard-services-bar-chart.tsx`, `dashboard-summary-table.tsx`, `admin-units-manager.tsx`, `admin-staff-manager.tsx`, `admin-services-manager.tsx`, `admin-settings-manager.tsx`, `admin-profile-form.tsx`, `admin-work-schedule-form.tsx` |
 | Mapa (contato) | `location-map.tsx` (só renderiza com query/endereço da unidade) |
 | Aviso BD offline | `database-unavailable-notice.tsx` |
 | Logo do tenant | `brand-logo.tsx` — placeholder de letra se sem `logoUrl` (**não** cai em `logo.jpeg` do piloto) |

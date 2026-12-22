@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none">
+  <defs>
+    <linearGradient id="amSide" x1="0" y1="110" x2="0" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#151515" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#2a2a2a" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2a2a2a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Volume alto no topo (pompadour leve) -->
+  <path fill="#101010" d="M115 155C125 55 160 28 200 28s75 27 85 127c-20-18-48-30-85-30s-65 12-85 30Z"/>
+  <ellipse cx="200" cy="95" rx="88" ry="72" fill="#161616"/>
+  <!-- Quiff / frente -->
+  <path fill="#1a1a1a" d="M145 120c20-45 40-62 55-62 8 0 18 8 28 28 12 24 16 48 10 62-18-8-38-14-55-14-14 0-28 4-38 10 2-8 0-16 0-24Z"/>
+  <path fill="url(#amSide)" d="M100 145c-2 35 4 85 18 130 8-35 22-65 45-88-22-10-40-22-63-42Z"/>
+  <path fill="url(#amSide)" d="M300 145c2 35-4 85-18 130-8-35-22-65-45-88 22-10 40-22 63-42Z"/>
+</svg>

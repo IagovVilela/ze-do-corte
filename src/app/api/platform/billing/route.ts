@@ -75,9 +75,13 @@ export async function GET() {
         planStatusLabel: planStatusLabel(org.planStatus),
         planTierLabel: planTierLabel(org.planTier),
         trialActive: isTrialActive(org),
-        hasProFeatures: hasProFeatures(org),
-        hasPlusFeatures: hasPlusFeatures(org),
-        needsBillingAttention: needsBillingAttention(org),
+        hasProFeatures: hasProFeatures(org, new Date(), auth.access.email),
+        hasPlusFeatures: hasPlusFeatures(org, new Date(), auth.access.email),
+        needsBillingAttention: needsBillingAttention(
+          org,
+          new Date(),
+          auth.access.email,
+        ),
         cancelScheduled: isPlanCancelScheduled(org),
       },
       plans: SAAS_PLANS.map((p) => ({

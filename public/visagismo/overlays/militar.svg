@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none">
+  <defs>
+    <linearGradient id="miSide" x1="0" y1="100" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a2a2a" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#2a2a2a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Buzz / militar: cobertura fina e curta -->
+  <ellipse cx="200" cy="108" rx="100" ry="52" fill="#2c2c2c" opacity=".75"/>
+  <path fill="#333" opacity=".65" d="M110 145c20-35 55-52 90-52s70 17 90 52c-25-10-55-16-90-16s-65 6-90 16Z"/>
+  <path fill="url(#miSide)" d="M105 140c0 25 8 55 18 85 8-20 18-38 35-52-18-8-32-18-53-33Z"/>
+  <path fill="url(#miSide)" d="M295 140c0 25-8 55-18 85-8-20-18-38-35-52 18-8 32-18 53-33Z"/>
+</svg>

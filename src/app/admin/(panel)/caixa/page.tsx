@@ -23,9 +23,9 @@ export default async function AdminCaixaPage({
 
   const org = await prisma.organization.findUnique({
     where: { id: access.organizationId },
-    select: { planStatus: true, planTier: true, trialEndsAt: true },
+    select: { slug: true, planStatus: true, planTier: true, trialEndsAt: true },
   });
-  if (!org || !hasProFeatures(org)) {
+  if (!org || !hasProFeatures(org, new Date(), access.email)) {
     redirect("/admin/plano");
   }
 

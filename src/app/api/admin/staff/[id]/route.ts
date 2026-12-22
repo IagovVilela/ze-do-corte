@@ -126,6 +126,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
       select: {
+        slug: true,
         planStatus: true,
         planTier: true,
         trialEndsAt: true,
@@ -135,7 +136,15 @@ export async function PATCH(request: Request, context: RouteContext) {
     const staffSeatCount = await prisma.staffMember.count({
       where: { organizationId, role: "STAFF" },
     });
-    if (org && !freeTierAllowsAnotherStaffSeat(org, staffSeatCount)) {
+    if (
+      org &&
+      !freeTierAllowsAnotherStaffSeat(
+        org,
+        staffSeatCount,
+        new Date(),
+        auth.access.email,
+      )
+    ) {
       return NextResponse.json(
         {
           message:

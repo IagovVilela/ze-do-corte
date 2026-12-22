@@ -81,6 +81,10 @@ Sem essas variáveis, o agendamento continua normal; no reset de senha o pedido 
 
 Opcional. Configure `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_TOKEN_ENCRYPTION_KEY` (e templates se precisar fora da janela 24h). Webhook: `/api/webhooks/whatsapp`. Cada org liga o número em **`/admin/whatsapp`**. Lembretes (~24h e ~2h): defina `CRON_SECRET` e agende no Railway Cron **`GET/POST /api/cron/whatsapp-jobs`** (Bearer) a cada 15–30 min, ou `npm run whatsapp:jobs`. Guia: [whatsapp-meta.md](./whatsapp-meta.md).
 
+### Visagismo (feature futura)
+
+Desligado no produto (`VISAGISMO_ENABLED=false`). Menu, páginas e APIs ficam ocultos/404. Código e tabelas permanecem. Para reativar e operar try-on: [`visagismo.md`](./visagismo.md). Enquanto desligado, não agende o cron `/api/cron/visagismo-tryon`.
+
 ### Asaas (pagamentos)
 
 Opcional até ativar cobrança. Plataforma: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV`, `ASAAS_TOKEN_ENCRYPTION_KEY`. Webhook: `/api/webhooks/asaas`. Dono assina em **`/admin/plano`**; o salão conecta a própria key em **`/admin/pagamentos`**. Guia: [pagamentos-asaas.md](./pagamentos-asaas.md).

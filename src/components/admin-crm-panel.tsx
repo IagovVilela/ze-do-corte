@@ -9,6 +9,7 @@ import { AdminWhatsAppDraftButton } from "@/components/admin-whatsapp-draft-butt
 import { ClearableSearchInput } from "@/components/ui/clearable-search-input";
 import type { AdminCrmRisk, AdminCrmSnapshot } from "@/lib/admin-crm-types";
 import { cn, formatMoney } from "@/lib/utils";
+import { VISAGISMO_ENABLED } from "@/lib/visagismo-feature";
 
 type Props = {
   initial: AdminCrmSnapshot;
@@ -456,6 +457,15 @@ export function AdminCrmPanel({ initial }: Props) {
                         {CLUB_LABEL[c.clubStatus] ?? c.clubStatus}
                       </span>
                     ) : null}
+                    {VISAGISMO_ENABLED && c.visagismoCount > 0 ? (
+                      <a
+                        href="/admin/visagismo"
+                        className="rounded-full bg-[var(--bn-primary)]/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--bn-primary)]"
+                        title="Consultas de visagismo"
+                      >
+                        Visagismo · {c.visagismoCount}
+                      </a>
+                    ) : null}
                   </div>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
@@ -582,6 +592,14 @@ export function AdminCrmPanel({ initial }: Props) {
                       </td>
                     ) : null}
                     <td className="px-4 py-3">
+                      {VISAGISMO_ENABLED && c.visagismoCount > 0 ? (
+                        <a
+                          href="/admin/visagismo"
+                          className="mb-1 mr-1 inline-flex rounded-full bg-[var(--bn-primary)]/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--bn-primary)]"
+                        >
+                          Visagismo · {c.visagismoCount}
+                        </a>
+                      ) : null}
                       {c.clubStatus && c.clubStatus !== "CANCELLED" ? (
                         <div>
                           <span

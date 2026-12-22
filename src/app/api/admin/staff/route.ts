@@ -131,6 +131,7 @@ export async function POST(request: Request) {
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
       select: {
+        slug: true,
         planStatus: true,
         planTier: true,
         trialEndsAt: true,
@@ -140,7 +141,15 @@ export async function POST(request: Request) {
     const staffSeatCount = await prisma.staffMember.count({
       where: { organizationId, role: "STAFF" },
     });
-    if (org && !freeTierAllowsAnotherStaffSeat(org, staffSeatCount)) {
+    if (
+      org &&
+      !freeTierAllowsAnotherStaffSeat(
+        org,
+        staffSeatCount,
+        new Date(),
+        auth.access.email,
+      )
+    ) {
       return NextResponse.json(
         {
           message:

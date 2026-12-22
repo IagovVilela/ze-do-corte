@@ -36,12 +36,17 @@ export async function ensureOwnerWithPrisma(prisma: PrismaClient): Promise<void>
       id: DEMO_ORG_ID,
       slug: DEMO_ORG_SLUG,
       planStatus: "ACTIVE",
+      planTier: "PLUS",
       timezone: "America/Sao_Paulo",
       marketplaceListed: true,
       ...DEMO_ORG_BRANDING,
       siteJson: demoSiteJson(),
     },
-    update: {},
+    update: {
+      planStatus: "ACTIVE",
+      planTier: "PLUS",
+      planCancelAt: null,
+    },
   });
 
   const ownerEmail = emailRaw.toLowerCase();

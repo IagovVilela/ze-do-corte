@@ -16,9 +16,9 @@ export async function GET() {
 
   const org = await prisma.organization.findUnique({
     where: { id: auth.access.organizationId },
-    select: { planStatus: true, planTier: true, trialEndsAt: true },
+    select: { slug: true, planStatus: true, planTier: true, trialEndsAt: true },
   });
-  if (!org || !hasProFeatures(org)) {
+  if (!org || !hasProFeatures(org, new Date(), auth.access.email)) {
     return NextResponse.json({ alerts: [] });
   }
 

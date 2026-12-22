@@ -66,6 +66,7 @@ async function loadOrgBilling(organizationId: string) {
     select: {
       id: true,
       name: true,
+      slug: true,
       planStatus: true,
       planTier: true,
       trialEndsAt: true,

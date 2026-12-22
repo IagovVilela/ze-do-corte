@@ -6,6 +6,11 @@ Instruções: ao concluir uma funcionalidade ou refactor que mude contratos (API
 
 ---
 
+## 2026-12-22
+
+- **Acesso total do dono do serviço**: e-mails Ops/`SEED_OWNER_EMAIL` e a org demo `ze-do-corte` ignoram gates de plano (Caixa, Clube, Plus+, limites Free). A demo permanece Plus+ e não é rebaixada no settle de trial.
+- **Visagismo desligado (feature futura)**: flag `VISAGISMO_ENABLED=false`; menu, páginas, APIs e cron 404; CRM sem badge. Código, tabelas e docs mantidos em [`visagismo.md`](./visagismo.md).
+
 ## 2026-12-21
 
 - **LP `/vaga-perdida` remodelada**: página de venda do guia alinhada à referência visual aprovada (12 seções: hero com capa 3D + tilt, marquee, calculadora animada, simulação semanal clicável, abas dos 5 vazamentos, bento, para quem é/não é, compra com selo de garantia, ponte pós-compra, pricing, FAQ, CTA final + barra fixa mobile). CTAs continuam em `VAGA_PERDIDA_CHECKOUT_URL` (Caktu, R$ 19,90 / âncora R$ 97 / Pix). UI em `src/components/vaga-perdida/`.
@@ -14,6 +19,14 @@ Instruções: ao concluir uma funcionalidade ou refactor que mude contratos (API
 
 - **Ops `/plataforma` — hangs intermitentes**: overview deixa de carregar todos os agendamentos/cadastros do período em memória (agrega no SQL); detalhe da barbearia conta agendamentos em paralelo com query direta; pool `pg` em produção sobe o default e ganha `statement_timeout`; login Ops usa bcrypt async. Migração aditiva `20261208140000_platform_ops_query_indexes` (índices em `Appointment(status,startsAt)`, `Organization(createdAt)`, `Organization(planStatus,trialEndsAt)`, `OrganizationReview(createdAt)`).
 - **Correção follow-up Ops**: bucketing SQL trata `TIMESTAMP WITHOUT TIME ZONE` como UTC antes do fuso SP; lookup de login volta a ser case-insensitive; `PATCH /api/auth/profile` grava e-mail em minúsculas; contagem do detalhe restaura o `OR` unidade/serviço.
+
+## 2026-11-20
+
+- **Visagismo foto real**: comparação pinta o corte na foto do cliente (canvas + landmarks); overlays SVG deixam de ser o preview principal. Try-on neural opcional via `replicate` (`REPLICATE_API_TOKEN` / HairFastGAN) ou worker `http`; botão “Melhorar com IA”. Referências fotográficas nos estilos seed.
+- **Visagismo preview**: overlays SVG redesenhados (silhueta de corte + laterais com fade) e alinhamento por hairline/têmporas com clip em “capacete” para não cobrir o rosto; legenda “Prévia esquemática”.
+- **Visagismo Fase GPU (fila)**: modelo `VisagismoTryOnJob`; enqueue `POST …/sessions/[id]/try-on`; cron `/api/cron/visagismo-tryon` + `npm run visagismo:tryon`; provedores `mock` (Cloudinary) e `http` (`VISAGISMO_TRYON_URL`); stub em `workers/visagismo-tryon/`; UI “Gerar IA” no wizard.
+- **Visagismo (continuação)**: composição lado a lado → Cloudinary (`resultImageUrl`); `POST …/sessions/[id]/send` tenta Cloud API (imagem+texto) com fallback `wa.me`; link público `/visagismo/[token]` (`publicToken`); CRUD de estilos com `serviceId`; badge de contagem no CRM.
+- **Visagismo Fase 1 (MVP)**: painel `/admin/visagismo` com wizard (ficha + consentimento, fotos Cloudinary, formato de rosto via MediaPipe no browser, comparação de 2 estilos com overlay, envio `wa.me`). APIs admin `visagismo/styles` e `visagismo/sessions` (+ fotos/PATCH). Modelos Prisma `VisagismoStyle` / `Session` / `Photo` / `Comparison`; overlays demo em `public/visagismo/overlays/`.
 
 ## 2026-11-17
 

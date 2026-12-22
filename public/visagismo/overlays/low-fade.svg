@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none">
+  <defs>
+    <linearGradient id="lfSide" x1="0" y1="120" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a1a1a" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#2a2a2a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2a2a2a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="lfTop" cx="200" cy="110" r="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#111"/>
+      <stop offset="0.7" stop-color="#1c1c1c"/>
+      <stop offset="1" stop-color="#1c1c1c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Volume do topo -->
+  <ellipse cx="200" cy="118" rx="118" ry="78" fill="url(#lfTop)"/>
+  <path fill="#121212" d="M95 145c20-70 70-105 105-105s85 35 105 105c-18-8-50-14-105-14S113 137 95 145Z"/>
+  <!-- Laterais com fade baixo (some perto da orelha) -->
+  <path fill="url(#lfSide)" d="M82 140c-8 40-6 95 8 145 4-35 18-70 40-95-18-12-34-28-48-50Z"/>
+  <path fill="url(#lfSide)" d="M318 140c8 40 6 95-8 145-4-35-18-70-40-95 18-12 34-28 48-50Z"/>
+  <!-- Franja / hairline suave -->
+  <path fill="#1a1a1a" opacity=".75" d="M110 155c25-28 55-40 90-40s65 12 90 40c-28-10-55-16-90-16s-62 6-90 16Z"/>
+</svg>

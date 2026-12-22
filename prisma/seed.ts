@@ -34,6 +34,7 @@ async function main() {
       id: DEMO_ORG_ID,
       slug: DEMO_ORG_SLUG,
       planStatus: "ACTIVE",
+      planTier: "PLUS",
       timezone: "America/Sao_Paulo",
       marketplaceListed: true,
       ...DEMO_ORG_BRANDING,
@@ -41,6 +42,8 @@ async function main() {
     },
     update: {
       planStatus: "ACTIVE",
+      planTier: "PLUS",
+      planCancelAt: null,
       marketplaceListed: true,
       ...DEMO_ORG_BRANDING,
       siteJson,

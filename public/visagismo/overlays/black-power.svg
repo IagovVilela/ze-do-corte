@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none">
+  <defs>
+    <radialGradient id="bpVol" cx="200" cy="130" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a1a1a"/>
+      <stop offset="0.55" stop-color="#111"/>
+      <stop offset="1" stop-color="#111" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Volume afro amplo (não cobre o rosto — fica no topo/laterais altas) -->
+  <circle cx="200" cy="130" r="155" fill="url(#bpVol)"/>
+  <ellipse cx="200" cy="115" rx="140" ry="125" fill="#0f0f0f" opacity=".9"/>
+  <!-- Recorte inferior para liberar face -->
+  <path fill="#0f0f0f" d="M70 175c25-20 70-35 130-35s105 15 130 35c-20 8-70 18-130 18S90 183 70 175Z" opacity=".85"/>
+  <!-- Textura irregular da textura -->
+  <circle cx="120" cy="90" r="28" fill="#1a1a1a" opacity=".5"/>
+  <circle cx="280" cy="95" r="32" fill="#1a1a1a" opacity=".45"/>
+  <circle cx="200" cy="55" r="36" fill="#222" opacity=".35"/>
+</svg>

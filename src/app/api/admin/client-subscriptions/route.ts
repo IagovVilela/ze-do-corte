@@ -20,12 +20,15 @@ const createSchema = z.object({
   billingType: z.enum(["PIX", "CREDIT_CARD"]).optional().default("PIX"),
 });
 
-async function assertProClubAccess(organizationId: string) {
+async function assertProClubAccess(
+  organizationId: string,
+  actorEmail?: string | null,
+) {
   const org = await prisma.organization.findUnique({
     where: { id: organizationId },
-    select: { planStatus: true, planTier: true, trialEndsAt: true },
+    select: { slug: true, planStatus: true, planTier: true, trialEndsAt: true },
   });
-  if (!org || !hasProFeatures(org)) {
+  if (!org || !hasProFeatures(org, new Date(), actorEmail)) {
     return NextResponse.json(
       {
         message:
@@ -46,7 +49,10 @@ export async function GET() {
   ) {
     return NextResponse.json({ message: "Sem permissão." }, { status: 403 });
   }
-  const denied = await assertProClubAccess(auth.access.organizationId);
+  const denied = await assertProClubAccess(
+    auth.access.organizationId,
+    auth.access.email,
+  );
   if (denied) return denied;
 
   const subscriptions = await prisma.clientSubscription.findMany({
@@ -86,7 +92,10 @@ export async function POST(request: Request) {
   if (!auth.access.permissions.manageSubscriptions) {
     return NextResponse.json({ message: "Sem permissão." }, { status: 403 });
   }
-  const denied = await assertProClubAccess(auth.access.organizationId);
+  const denied = await assertProClubAccess(
+    auth.access.organizationId,
+    auth.access.email,
+  );
   if (denied) return denied;
 
   let body: unknown;

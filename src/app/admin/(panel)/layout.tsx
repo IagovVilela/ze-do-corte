@@ -104,6 +104,7 @@ export default async function AdminPanelLayout({
       where: { id: access.organizationId },
       select: {
         name: true,
+        slug: true,
         logoUrl: true,
         planStatus: true,
         planTier: true,
@@ -114,8 +115,8 @@ export default async function AdminPanelLayout({
     readAdminThemeFromCookie(),
   ]);
 
-  const proUnlocked = org ? hasProFeatures(org) : false;
-  const freeUpsell = org ? isFreePlanUpsell(org) : false;
+  const proUnlocked = org ? hasProFeatures(org, new Date(), access.email) : false;
+  const freeUpsell = org ? isFreePlanUpsell(org, new Date(), access.email) : false;
 
   return (
     <AdminThemeProvider initialTheme={initialTheme}>
@@ -141,7 +142,9 @@ export default async function AdminPanelLayout({
           {isOpsImpersonating && org ? (
             <OpsImpersonationBanner shopName={org.name} />
           ) : null}
-          {org && needsBillingAttention(org) && access.role === "OWNER" ? (
+          {org &&
+          needsBillingAttention(org, new Date(), access.email) &&
+          access.role === "OWNER" ? (
             <div className="border-b border-amber-500/20 bg-amber-500/5 px-4 py-3 sm:px-6">
               <BillingAttentionBanner freeUpsell={freeUpsell} />
             </div>

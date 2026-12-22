@@ -17,6 +17,7 @@ import {
   Palette,
   PiggyBank,
   Receipt,
+  ScanFace,
   Scissors,
   Settings,
   Sparkles,
@@ -36,6 +37,7 @@ import {
 } from "lucide-react";
 
 import type { StaffAccess } from "@/lib/staff-access";
+import { VISAGISMO_ENABLED } from "@/lib/visagismo-feature";
 
 export type AdminNavFilterId =
   | "all"
@@ -244,6 +246,22 @@ function buildAdminNavGroupsForRoles(
           show: true,
           icon: Package,
           keywords: ["estoque", "venda", "pomada", "loja", "balcão"],
+        },
+        // Visagismo: feature futura (VISAGISMO_ENABLED). Código mantido.
+        {
+          href: "/admin/visagismo",
+          label: "Visagismo",
+          show: VISAGISMO_ENABLED,
+          icon: ScanFace,
+          keywords: [
+            "visagismo",
+            "rosto",
+            "fade",
+            "estilo",
+            "corte",
+            "formato",
+            "overlay",
+          ],
         },
         {
           href: "/admin/expediente",

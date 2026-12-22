@@ -54,8 +54,8 @@ export default async function AdminPlanoPage() {
 
   const cancelScheduled = isPlanCancelScheduled(org);
   const trialActive = isTrialActive(org);
-  const proUnlocked = hasProFeatures(org);
-  const freeUpsell = isFreePlanUpsell(org);
+  const proUnlocked = hasProFeatures(org, new Date(), access.email);
+  const freeUpsell = isFreePlanUpsell(org, new Date(), access.email);
   const currentPlanId: SaasPlanId | "free" | null =
     org.planStatus === "ACTIVE" && org.planTier === "PLUS"
       ? "plus"
@@ -74,7 +74,7 @@ export default async function AdminPlanoPage() {
         description="Free para sempre (até 2 barbeiros, 1 loja). Pro libera Caixa e Clube. Plus+ adiciona IA de agenda e reativação no WhatsApp."
       />
 
-      {needsBillingAttention(org) ? (
+      {needsBillingAttention(org, new Date(), access.email) ? (
         <BillingAttentionBanner freeUpsell={freeUpsell} />
       ) : null}
 

@@ -16,6 +16,7 @@ import {
   appointmentScopeWhere,
   type StaffAccess,
 } from "@/lib/staff-access";
+import { VISAGISMO_ENABLED } from "@/lib/visagismo-feature";
 
 export type { AdminCrmClientRow, AdminCrmSnapshot } from "@/lib/admin-crm-types";
 
@@ -280,9 +281,30 @@ export async function getAdminCrmSnapshot(
         risk,
         daysSinceLastActivity,
         lastServiceName: agg.lastServiceName,
+        visagismoCount: 0,
       };
     },
   );
+
+  const phoneKeys = clients.map((c) => c.phoneKey);
+  // Visagismo desligado: não consulta sessões enquanto a feature estiver futura.
+  if (VISAGISMO_ENABLED && phoneKeys.length > 0) {
+    const visagismoGroups = await prisma.visagismoSession.groupBy({
+      by: ["phoneKey"],
+      where: {
+        organizationId: access.organizationId,
+        phoneKey: { in: phoneKeys },
+      },
+      _count: { _all: true },
+    });
+    const visagismoByPhone = new Map(
+      visagismoGroups.map((g) => [g.phoneKey, g._count._all]),
+    );
+    clients = clients.map((c) => ({
+      ...c,
+      visagismoCount: visagismoByPhone.get(c.phoneKey) ?? 0,
+    }));
+  }
 
   const atRiskCount = clients.filter((c) => c.risk === "at_risk").length;
   const lostCount = clients.filter((c) => c.risk === "lost").length;

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none">
+  <defs>
+    <linearGradient id="mfSide" x1="0" y1="100" x2="0" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f0f0f" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#222" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#222" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Topo mais fechado (fade começa mais alto) -->
+  <path fill="#0e0e0e" d="M108 150C120 70 155 40 200 40s80 30 92 110c-22-12-52-20-92-20s-70 8-92 20Z"/>
+  <ellipse cx="200" cy="105" rx="95" ry="58" fill="#141414"/>
+  <!-- Laterais: fade mid (some mais cedo) -->
+  <path fill="url(#mfSide)" d="M95 130c-4 28 0 70 14 110 6-30 20-55 42-75-20-8-38-18-56-35Z"/>
+  <path fill="url(#mfSide)" d="M305 130c4 28 0 70-14 110-6-30-20-55-42-75 20-8 38-18 56-35Z"/>
+  <path fill="#1a1a1a" opacity=".7" d="M120 148c22-22 48-32 80-32s58 10 80 32c-24-8-48-12-80-12s-56 4-80 12Z"/>
+</svg>

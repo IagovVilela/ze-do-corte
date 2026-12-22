@@ -85,6 +85,7 @@ export const RESERVED_SLUGS = new Set([
   "consultores",
   "lista-espera",
   "vaga-perdida",
+  "visagismo",
 ]);
 
 export function isReservedSlug(slug: string): boolean {

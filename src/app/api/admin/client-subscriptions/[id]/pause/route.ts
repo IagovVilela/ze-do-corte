@@ -24,9 +24,9 @@ export async function POST(request: Request, context: RouteContext) {
 
   const org = await prisma.organization.findUnique({
     where: { id: auth.access.organizationId },
-    select: { planStatus: true, planTier: true, trialEndsAt: true },
+    select: { slug: true, planStatus: true, planTier: true, trialEndsAt: true },
   });
-  if (!org || !hasProFeatures(org)) {
+  if (!org || !hasProFeatures(org, new Date(), auth.access.email)) {
     return NextResponse.json(
       { message: "Clube disponível no plano Pro (ou trial)." },
       { status: 403 },

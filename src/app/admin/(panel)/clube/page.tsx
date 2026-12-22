@@ -23,7 +23,7 @@ export default async function AdminClubePage() {
       trialEndsAt: true,
     },
   });
-  if (!org || !hasProFeatures(org)) {
+  if (!org || !hasProFeatures(org, new Date(), access.email)) {
     redirect("/admin/plano");
   }
 

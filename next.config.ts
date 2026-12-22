@@ -8,7 +8,8 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()",
+    // camera=(self): captura de foto no painel (visagismo é feature futura, desligada).
+    value: "camera=(self), microphone=(), geolocation=()",
   },
 ];
 

@@ -34,6 +34,7 @@ export default async function AdminEquipePage() {
       prisma.organization.findUnique({
         where: { id: access.organizationId },
         select: {
+          slug: true,
           planStatus: true,
           planTier: true,
           trialEndsAt: true,
@@ -48,7 +49,12 @@ export default async function AdminEquipePage() {
   );
   const staffSeatCount = salonStaff.filter((s) => s.role === "STAFF").length;
   const staffSeatLimitReached = org
-    ? !freeTierAllowsAnotherStaffSeat(org, staffSeatCount)
+    ? !freeTierAllowsAnotherStaffSeat(
+        org,
+        staffSeatCount,
+        new Date(),
+        access.email,
+      )
     : false;
   const defaults = defaultWorkWeekFromShop();
   const staffRows = salonStaff.map((s) => {

@@ -27,5 +27,6 @@
 | [observabilidade-saas.md](./observabilidade-saas.md) | Tier list S/A/B: Sentry, PostHog, uptime, logs, e2e, Dependabot |
 | [como-documentar.md](./como-documentar.md) | Regras para manter esta documentação alinhada ao código |
 | [stitch-design-system.md](./stitch-design-system.md) | Design system Barbernegon (Electric Blue) no formato Google Stitch `DESIGN.md` |
+| [visagismo.md](./visagismo.md) | Visagismo: feature futura desligada; inventário do que já foi feito e como reativar |
 
 O [README.md](../README.md) na raiz permanece o **guia rápido** de instalação e deploy.

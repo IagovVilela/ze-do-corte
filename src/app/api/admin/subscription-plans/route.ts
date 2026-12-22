@@ -8,12 +8,15 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-async function assertPro(organizationId: string) {
+async function assertPro(
+  organizationId: string,
+  actorEmail?: string | null,
+) {
   const org = await prisma.organization.findUnique({
     where: { id: organizationId },
-    select: { planStatus: true, planTier: true, trialEndsAt: true },
+    select: { slug: true, planStatus: true, planTier: true, trialEndsAt: true },
   });
-  if (!org || !hasProFeatures(org)) {
+  if (!org || !hasProFeatures(org, new Date(), actorEmail)) {
     return NextResponse.json(
       { message: "Clube disponível no plano Pro (ou trial)." },
       { status: 403 },
@@ -40,7 +43,10 @@ export async function GET() {
   ) {
     return NextResponse.json({ message: "Sem permissão." }, { status: 403 });
   }
-  const denied = await assertPro(auth.access.organizationId);
+  const denied = await assertPro(
+    auth.access.organizationId,
+    auth.access.email,
+  );
   if (denied) return denied;
 
   const plans = await prisma.subscriptionPlan.findMany({
@@ -61,7 +67,10 @@ export async function POST(request: Request) {
   if (!auth.access.permissions.manageSubscriptions) {
     return NextResponse.json({ message: "Sem permissão." }, { status: 403 });
   }
-  const denied = await assertPro(auth.access.organizationId);
+  const denied = await assertPro(
+    auth.access.organizationId,
+    auth.access.email,
+  );
   if (denied) return denied;
 
   let body: unknown;

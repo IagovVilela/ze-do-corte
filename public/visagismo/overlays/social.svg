@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" fill="none">
+  <defs>
+    <linearGradient id="soSide" x1="0" y1="120" x2="0" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a1a1a" stop-opacity="0.88"/>
+      <stop offset="0.6" stop-color="#333" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#333" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Contorno arredondado / social -->
+  <path fill="#141414" d="M100 155C110 75 150 42 200 42s90 33 100 113c-24-10-58-18-100-18s-76 8-100 18Z"/>
+  <ellipse cx="200" cy="112" rx="108" ry="68" fill="#1a1a1a"/>
+  <path fill="#222" opacity=".8" d="M115 150c25-24 55-34 85-34s60 10 85 34c-26-8-52-12-85-12s-59 4-85 12Z"/>
+  <path fill="url(#soSide)" d="M88 148c0 38 6 90 20 135 10-32 24-60 45-82-22-12-40-28-65-53Z"/>
+  <path fill="url(#soSide)" d="M312 148c0 38-6 90-20 135-10-32-24-60-45-82 22-12 40-28 65-53Z"/>
+</svg>

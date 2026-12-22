@@ -154,6 +154,26 @@ export async function sendWhatsAppList(options: {
   });
 }
 
+/** Imagem por URL pública (Cloudinary etc.). */
+export async function sendWhatsAppImage(options: {
+  phoneNumberId: string;
+  accessToken: string;
+  toE164Digits: string;
+  imageUrl: string;
+  caption?: string;
+}): Promise<WhatsAppSendResult> {
+  return graphPost(options.phoneNumberId, options.accessToken, {
+    to: options.toE164Digits,
+    type: "image",
+    image: {
+      link: options.imageUrl,
+      ...(options.caption
+        ? { caption: options.caption.slice(0, 1024) }
+        : {}),
+    },
+  });
+}
+
 /** Template aprovado (nome + idioma + componentes). */
 export async function sendWhatsAppTemplate(options: {
   phoneNumberId: string;

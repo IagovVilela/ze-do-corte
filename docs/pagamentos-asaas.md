@@ -40,6 +40,7 @@ Idempotência: tabela `PaymentEvent` (`asaasEventId` unique).
   - **`PIX`** (padrão) — fatura/QR mensal.
   - **`CREDIT_CARD`** — cartão na fatura Asaas; recorrência automática.
 - **Free**: site, agenda, painel, canvas, WhatsApp, PIX do salão, marketplace, até 2 barbeiros, 1 unidade. **Pro** (ou trial): Free + Caixa + Clube + barbeiros ilimitados + várias unidades. Sem venda avulsa de seats — 3º barbeiro exige Pro. Textos em `SAAS_FREE_PLAN` / `SAAS_PLANS`.
+- **Dono do serviço / demo**: e-mails em `PLATFORM_ADMIN_EMAILS` e `SEED_OWNER_EMAIL`, e a org demo `ze-do-corte`, têm acesso total (Caixa, Clube, Plus+, seats e unidades) para apresentação. A org demo não cai no Free.
 - Gate de equipe: `FREE_STAFF_SEAT_LIMIT` / `freeTierAllowsAnotherStaffSeat` em POST/PATCH `/api/admin/staff`.
 - Webhook `PAYMENT_RECEIVED` / `PAYMENT_CONFIRMED` → `planStatus=ACTIVE` + `planTier=PRO`.
 - `PAST_DUE`: banner + Caixa/Clube bloqueados; após settle sem assinatura → Free.

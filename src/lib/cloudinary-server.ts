@@ -24,6 +24,7 @@ export function isCloudinaryConfigured(): boolean {
 
 const PROFILE_FOLDER = "ze-do-corte/profiles";
 const BRAND_FOLDER = "barbernegon/org-brand";
+const VISAGISMO_FOLDER = "barbernegon/visagismo";
 
 export async function uploadProfileImageBuffer(
   buffer: Buffer,
@@ -127,4 +128,48 @@ export async function destroyCloudinaryImage(publicId: string | null | undefined
   if (!publicId) return;
   ensureConfigured();
   await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
+}
+
+/** Foto de consulta de visagismo (rosto do cliente). Feature futura; upload só com rotas ligadas. */
+export async function uploadVisagismoImageBuffer(
+  buffer: Buffer,
+  mimeType: string,
+  organizationId: string,
+  sessionId: string,
+): Promise<{ secureUrl: string; publicId: string }> {
+  ensureConfigured();
+  const folder = `${VISAGISMO_FOLDER}/${organizationId}`;
+  const result = await uploadBufferToCloudinary(buffer, {
+    folder,
+    public_id: `session_${sessionId}_${Date.now()}`,
+    overwrite: false,
+    transformation: [
+      { width: 1280, height: 1280, crop: "limit" },
+      { quality: "auto", fetch_format: "auto" },
+    ],
+    resource_type: "image",
+  });
+  return { secureUrl: result.secure_url, publicId: result.public_id };
+}
+
+/** Composição lado a lado / resultado da comparação de visagismo. */
+export async function uploadVisagismoResultBuffer(
+  buffer: Buffer,
+  mimeType: string,
+  organizationId: string,
+  sessionId: string,
+): Promise<{ secureUrl: string; publicId: string }> {
+  ensureConfigured();
+  const folder = `${VISAGISMO_FOLDER}/${organizationId}/results`;
+  const result = await uploadBufferToCloudinary(buffer, {
+    folder,
+    public_id: `result_${sessionId}_${Date.now()}`,
+    overwrite: false,
+    transformation: [
+      { width: 1600, height: 1600, crop: "limit" },
+      { quality: "auto", fetch_format: "auto" },
+    ],
+    resource_type: "image",
+  });
+  return { secureUrl: result.secure_url, publicId: result.public_id };
 }

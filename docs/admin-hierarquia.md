@@ -1,5 +1,7 @@
 # Painel administrativo — hierarquia e permissões
 
+O **dono do serviço** (e-mail em `PLATFORM_ADMIN_EMAILS` ou `SEED_OWNER_EMAIL`) vê e usa todos os módulos do painel, mesmo se a org estiver no Free — para apresentação. A barbearia demo `ze-do-corte` também fica sempre com Plus+.
+
 O painel (`/admin` e `/api/admin/*`) distingue **cinco papéis**. O acesso vem só de um registo em **`StaffMember`** com **`passwordHash`** (login em `/admin/login`); a sessão fica na tabela **`Session`** e num cookie HTTP-only.
 
 Funcionários (**STAFF**) **precisam** de **`unitId`** obrigatório. Sem unidade, o login ao painel é negado.

@@ -81,6 +81,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
       select: {
+        slug: true,
         planStatus: true,
         planTier: true,
         trialEndsAt: true,
@@ -90,7 +91,15 @@ export async function PATCH(request: Request, context: RouteContext) {
     const activeCount = await prisma.barbershopUnit.count({
       where: { organizationId, isActive: true, NOT: { id } },
     });
-    if (org && !freeTierAllowsAnotherActiveUnit(org, activeCount)) {
+    if (
+      org &&
+      !freeTierAllowsAnotherActiveUnit(
+        org,
+        activeCount,
+        new Date(),
+        auth.access.email,
+      )
+    ) {
       return NextResponse.json(
         {
           message:

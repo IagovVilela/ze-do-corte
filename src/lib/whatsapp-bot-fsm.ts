@@ -409,6 +409,7 @@ export async function handleWhatsAppInbound(options: {
   }
 
   const plus = hasPlusFeatures({
+    slug: orgRow.slug,
     planStatus: orgRow.planStatus,
     planTier: orgRow.planTier,
     trialEndsAt: orgRow.trialEndsAt,

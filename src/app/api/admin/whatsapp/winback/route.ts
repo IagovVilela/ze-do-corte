@@ -14,7 +14,7 @@ export async function GET() {
   if (!auth.ok) return auth.response;
 
   const org = await settleOrgBillingState(auth.access.organizationId);
-  if (!org || !hasPlusFeatures(org)) {
+  if (!org || !hasPlusFeatures(org, new Date(), auth.access.email)) {
     return NextResponse.json(
       {
         message: "Fila de reativação faz parte do Plus+.",
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   }
 
   const org = await settleOrgBillingState(auth.access.organizationId);
-  if (!org || !hasPlusFeatures(org)) {
+  if (!org || !hasPlusFeatures(org, new Date(), auth.access.email)) {
     return NextResponse.json(
       { message: "Assine o Plus+ para reativar pelo WhatsApp." },
       { status: 403 },
